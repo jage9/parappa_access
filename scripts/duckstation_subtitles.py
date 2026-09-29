@@ -130,7 +130,6 @@ class SubtitleReader:
     def reset(self):
         self.pointer = 0
         self.frames = 0
-        self._scene_key = None
         self._scene_lines = frozenset()
         self._title_lines = frozenset()
         self._previous_lyric = None
@@ -171,10 +170,9 @@ class SubtitleReader:
     def _is_scene_line(self, pointer):
         descriptor = struct.unpack("<I", self.ram.read(_DESCRIPTOR, 4))[0]
         language = struct.unpack("<h", self.ram.read(_LANGUAGE, 2))[0]
-        key = (descriptor, language)
-        if key != self._scene_key or pointer not in self._scene_lines:
-            self._scene_key = key
-            self._scene_lines, self._title_lines = self._movie_lines(descriptor, language)
+        # Overlay memory is mutable: identical addresses do not identify a table.
+        # Refresh on each newly displayed line, not on every polling iteration.
+        self._scene_lines, self._title_lines = self._movie_lines(descriptor, language)
         return pointer in self._scene_lines
 
     def _movie_lines(self, descriptor, language):

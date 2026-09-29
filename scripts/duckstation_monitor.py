@@ -174,6 +174,7 @@ class Stage1Monitor:
                     if last_context and not context and round_started:
                         # A recognized clear/reset already announced its score.
                         self._say(f'Score {self.score}.')
+                    self.subtitles.reset()
                     previous=None;last_context=context_key;self.cues.stop();round_started=False
                     if profile:
                         self.menu.reset(baseline_name=True)
@@ -188,11 +189,14 @@ class Stage1Monitor:
                         record('result_state_raw',perf_counter_ns=end,dialog_latch=short(result_state[0],0),
                                completion_record_hex=result_state[1].hex(),score=self.score)
                     if context and last_result is not None and short(result_state[0],0)==-1 and short(last_result[0],0)!=-1:
+                        self.subtitles.reset()
                         retry=True
                         round_started=False
                         self._say(f'Try again. Score {self.score}.')
                         record('retry_dialog_entered',score=self.score)
-                    elif short(result_state[0],0)!=-1:retry=False
+                    elif short(result_state[0],0)!=-1:
+                        if retry:self.subtitles.reset()
+                        retry=False
                     last_result=result_state
                 self.retry_active=retry and context
                 if self.handoff_observe or self.handoff_sound:
@@ -219,7 +223,7 @@ class Stage1Monitor:
                         text,kind=subtitle
                         reason=suppression_reason(kind,self.subtitles_enabled,self.lyrics_enabled)
                         if reason is None:
-                            # Dialogue lines queue behind each other; nothing is cut off.
+                            # Dialogue queues; priority announcements may interrupt it.
                             self._say(text,interrupt=False);record('subtitle_speech',text=text,kind=kind,pointer=self.subtitles.pointer,stage=context_key)
                         else:record('subtitle_suppressed',text=text,kind=kind,reason=reason,stage=context_key)
                     self.card_context.modal=None
@@ -355,6 +359,7 @@ class Stage1Monitor:
                                 record('game_update',perf_counter_ns=end,tick=tick,previous_tick=last_tick,
                                        observation_gap_ns=gap,read_started_ns=before,state_hex=a.hex())
                             if last_tick is not None and ((tick-last_tick)&0xffffffff)>192:
+                                self.subtitles.reset()
                                 record('clock_discontinuity',previous_tick=last_tick,tick=tick)
                                 if completed_scene_reset(round_started,last_tick,tick,retry):
                                     self._say(f'Score {self.score}.')

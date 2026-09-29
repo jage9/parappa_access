@@ -46,7 +46,12 @@ opening scene at boot. Both choices are saved with the launcher's other
 settings and hold for the next session. When
 PaRappa's answer repeats the teacher's words ("Kick" after "Kick", "Kick" after
 "Once more now Kick"), the repeat is skipped. An answer with different words,
-like Stage 2's "Do I know why we stopped the car?", is read.
+like Stage 2's "Do I know why we stopped the car?", is read. This text-based
+rule cannot identify the speaker reliably when a teacher repeats matching words
+or a displayed line is missed. It resets when the stage or round restarts.
+Subtitle and lyric speech queues behind earlier dialogue; rating, menu and
+helper announcements can interrupt it. Custom DuckStation hotkeys bound to
+U or Y should be reassigned to avoid triggering both actions.
 
 Learn sounds lists I/J/K/L/Q/E in that order, then Handoff. Arrows announce
 the selected item without playing it. Enter or a letter plays the sound

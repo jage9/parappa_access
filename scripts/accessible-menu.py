@@ -714,6 +714,10 @@ class Menu:
                 creationflags=subprocess.CREATE_NO_WINDOW)
         else:
             result = subprocess.run(args, cwd=ROOT)
+        # The game process persists U/Y independently of this launcher instance.
+        preferences = launcher_settings.load_settings(self.preferences_path, self.legacy_panning_path)
+        self.subtitles = preferences['subtitles']
+        self.lyrics = preferences['lyrics']
         if result.returncode == 3:
             self.speech.say('The selected image could not be verified as the supported US '
                             'PaRappa version, SCUS-94183. Check that it is a complete, '

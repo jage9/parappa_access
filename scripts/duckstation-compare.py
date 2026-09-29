@@ -165,12 +165,14 @@ def key(vk):
 
 
 def speak_boot_subtitles(reader,stop):
- # The opening movie plays before the title observer exists. Read its
- # subtitle line pointer the same way the in-game observer does.
- while not stop.wait(.02):
-  try:line=reader.poll()
-  except OSError:return
-  if line and line[1]=='scene' and preferences['subtitles']:speech.say(line[0],interrupt=False)
+	# This worker owns the handle, including when speech delays shutdown.
+	try:
+		while not stop.wait(.02):
+			try:line=reader.poll()
+			except OSError:return
+			if line and line[1]=='scene' and preferences['subtitles']:speech.say(line[0],interrupt=False)
+	finally:
+		reader.ram.close()
 
 def toggle_preference(name,label):
  # U and Y work during the opening too; the in-game monitor picks the value up later.
@@ -354,10 +356,12 @@ try:
    opening_ram=ReadOnlyRAM(p.pid,identity_anchors,folder/'duckstation-qt-x64-ReleaseLTCG.exe')
    subtitle_stop=threading.Event()
    subtitle_thread=threading.Thread(target=speak_boot_subtitles,args=(SubtitleReader(opening_ram),subtitle_stop),daemon=True)
-   subtitle_thread.start()
+   try:subtitle_thread.start()
+   except BaseException:
+    opening_ram.close();raise
    try:branch=reach((0x801c4b50,0x801c4cd4),timeout=240)
    finally:
-    subtitle_stop.set();subtitle_thread.join(timeout=1);opening_ram.close()
+    subtitle_stop.set();subtitle_thread.join(timeout=1)
    if branch==0x801c4b50:
     speech.say('Title animation.')
     reach(0x801c4cd4,timeout=180)
