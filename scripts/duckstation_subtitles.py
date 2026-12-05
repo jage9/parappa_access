@@ -21,8 +21,10 @@ Stage 2: "Step on the gas!" twice). Nothing in the game state marks whose
 line is on screen: the flags word at 0x801C3640 is zeroed every frame by the
 overlay's input loop and bit 0 only records a button press, and the cursor
 fields stay on PaRappa's response while the teacher's overlapping asides
-("Once more now", "Listen carefully") are shown. So an answer is recognised
-by its text: a lyric whose words repeat, or trail, the previous lyric.
+("Once more now", "Listen carefully") are shown. Text matching can classify
+repeated words for diagnostics, but cannot prove
+whose turn it is. All lyric speech remains disabled until a runtime turn gate
+and speech cancellation at response onset are verified.
 """
 import struct
 
@@ -100,8 +102,9 @@ def is_echo(text, previous):
 def suppression_reason(kind, subtitles_enabled, lyrics_enabled):
     """Why a subtitle line must stay silent, or None to speak it.
 
-    Cut-scene subtitles follow the U toggle, rap lyrics the Y toggle, and
-    PaRappa's echoes never speak. The episode title that opens each stage's
+    Cut-scene subtitles follow the U toggle. Lyrics remain silent even with
+    a saved enabled preference: text matching is not a verified turn gate.
+    The episode title that opens each stage's
     story movie is already part of the stage announcement, so its subtitle
     is never read a second time.
     """
@@ -113,7 +116,7 @@ def suppression_reason(kind, subtitles_enabled, lyrics_enabled):
         return "lyrics_off"
     if kind == ECHO:
         return "player_echo"
-    return None
+    return "unverified_lyric_timing"
 
 
 def _in_ram(pointer, size=4):

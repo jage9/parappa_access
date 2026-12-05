@@ -288,14 +288,12 @@ class Stage1Monitor:
                 fkey=down
                 down=pid.value==self.pid and bool(self.u.GetAsyncKeyState(LYRICS_VK)&0x8000)
                 if down and not ykey:
-                    self.lyrics_enabled=not self.lyrics_enabled
-                    self._say('Lyrics on.' if self.lyrics_enabled else 'Lyrics off.');record('lyrics_toggled',enabled=self.lyrics_enabled)
-                    self._remember(lyrics=self.lyrics_enabled)
+                    self._say('Lyric speech is unavailable until teacher timing is verified.')
                 ykey=down
                 down=pid.value==self.pid and bool(self.u.GetAsyncKeyState(SUBTITLES_VK)&0x8000)
                 if down and not ukey:
                     self.subtitles_enabled=not self.subtitles_enabled
-                    self._say('Subtitles on.' if self.subtitles_enabled else 'Subtitles off.');record('subtitles_toggled',enabled=self.subtitles_enabled)
+                    self._say('On.' if self.subtitles_enabled else 'Off.');record('subtitles_toggled',enabled=self.subtitles_enabled)
                     self._remember(subtitles=self.subtitles_enabled)
                 ukey=down
                 down=pid.value==self.pid and bool(self.u.GetAsyncKeyState(HINT_VK)&0x8000)

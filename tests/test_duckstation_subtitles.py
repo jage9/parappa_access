@@ -275,9 +275,22 @@ class LyricClassificationTests(unittest.TestCase):
 
 
 class SuppressionTests(unittest.TestCase):
-    def test_calls_speak_when_lyrics_are_on(self):
+    def test_different_word_response_and_attach_mid_response_stay_silent(self):
+        ram = FakeRAM()
+        ram.store(CALL_LINE, b"Do you know why we stopped the car?\0")
+        ram.store(ANSWER_LINE, b"Do I know why we stopped the car?\0")
+        reader = SubtitleReader(ram)
+        ram.show(CALL_LINE, 120)
+        reader.poll()
+        ram.show(ANSWER_LINE, 120)
+        for current in (reader, SubtitleReader(ram)):
+            text, kind = current.poll()
+            self.assertEqual(kind, LYRIC)
+            self.assertIsNotNone(suppression_reason(kind, True, True))
+
+    def test_unverified_lyrics_stay_silent_even_with_saved_preference(self):
         for subtitles in (False, True):
-            self.assertIsNone(suppression_reason(LYRIC, subtitles, True))
+            self.assertEqual(suppression_reason(LYRIC, subtitles, True), "unverified_lyric_timing")
 
     def test_echoes_stay_silent_even_with_lyrics_on(self):
         self.assertEqual(suppression_reason(ECHO, True, True), "player_echo")

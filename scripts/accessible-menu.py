@@ -86,7 +86,7 @@ class Menu:
         self.cue_volume = preferences['cue_volume']
         self.diagnostics = preferences.get('diagnostics', False)
         self.subtitles = preferences.get('subtitles', False)
-        self.lyrics = preferences.get('lyrics', False)
+        self.lyrics = False
         self._setup_checked = False
         self._practice_audio = []
         LOGS.mkdir(exist_ok=True)
@@ -101,6 +101,12 @@ class Menu:
             'subtitles': self.subtitles,
             'lyrics': self.lyrics,
         }, self.preferences_path)
+
+    def _refresh_game_preferences(self):
+        """Pick up subtitle changes made while the game was running."""
+        preferences = launcher_settings.load_settings(
+            self.preferences_path, self.legacy_panning_path)
+        self.subtitles = preferences.get('subtitles', False)
 
     @staticmethod
     def read_key():
@@ -356,7 +362,7 @@ class Menu:
                 '4': f'{self.cue_volume} percent',
                 '5': 'On' if self.diagnostics else 'Off',
                 '6': 'On' if self.subtitles else 'Off',
-                '7': 'On' if self.lyrics else 'Off'}.get(option)
+                '7': 'Unavailable'}.get(option)
 
     def _update_setting_display(self, cursor, items, selected, value):
         if self.windowed:
@@ -374,7 +380,7 @@ class Menu:
             ('4', f'Cue volume {self.cue_volume} percent'),
             ('5', 'Diagnostic logging ' + ('on' if self.diagnostics else 'off')),
             ('6', 'Spoken subtitles ' + ('on' if self.subtitles else 'off')),
-            ('7', 'Spoken lyrics ' + ('on' if self.lyrics else 'off')),
+            ('7', 'Spoken lyrics unavailable'),
             ('8', 'Change game or BIOS'),
             ('0', 'Back'),
         ]
@@ -436,12 +442,10 @@ class Menu:
             # Same preference the U key toggles in game.
             self.subtitles = not self.subtitles
             self.save_settings()
-            if announce: self.speech.say('Spoken subtitles ' + ('on.' if self.subtitles else 'off.'))
+            if announce: self.speech.say('On.' if self.subtitles else 'Off.')
         elif option == '7':
-            # Same preference the Y key toggles in game.
-            self.lyrics = not self.lyrics
-            self.save_settings()
-            if announce: self.speech.say('Spoken lyrics ' + ('on.' if self.lyrics else 'off.'))
+            if announce:
+                self.speech.say('Lyric speech is unavailable until teacher timing is verified.')
         elif option == '4':
             new_volume = max(0, min(200, self.cue_volume + delta))
             if new_volume != self.cue_volume:
@@ -698,22 +702,25 @@ class Menu:
         if not self.game_speech_enabled:
             args.append('--no-speech')
         self.speech.stop()
-        if self.windowed and self.diagnostics:
-            # Normal Play is already auto-started: keep diagnostic output out of
-            # NVDA's console focus and retain it in a fresh session log instead.
-            launch_logs = LOGS / 'launcher-runs'
-            launch_logs.mkdir(parents=True, exist_ok=True)
-            path = launch_logs / (datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ') + '.log')
-            with path.open('x', encoding='utf-8') as output:
+        try:
+            if self.windowed and self.diagnostics:
+                # Normal Play is already auto-started: keep diagnostic output out of
+                # NVDA's console focus and retain it in a fresh session log instead.
+                launch_logs = LOGS / 'launcher-runs'
+                launch_logs.mkdir(parents=True, exist_ok=True)
+                path = launch_logs / (datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ') + '.log')
+                with path.open('x', encoding='utf-8') as output:
+                    result = subprocess.run(args, cwd=ROOT, stdin=subprocess.DEVNULL,
+                        stdout=output, stderr=subprocess.STDOUT,
+                        creationflags=subprocess.CREATE_NO_WINDOW)
+            elif self.windowed:
                 result = subprocess.run(args, cwd=ROOT, stdin=subprocess.DEVNULL,
-                    stdout=output, stderr=subprocess.STDOUT,
+                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                     creationflags=subprocess.CREATE_NO_WINDOW)
-        elif self.windowed:
-            result = subprocess.run(args, cwd=ROOT, stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                creationflags=subprocess.CREATE_NO_WINDOW)
-        else:
-            result = subprocess.run(args, cwd=ROOT)
+            else:
+                result = subprocess.run(args, cwd=ROOT)
+        finally:
+            self._refresh_game_preferences()
         if result.returncode == 3:
             self.speech.say('The selected image could not be verified as the supported US '
                             'PaRappa version, SCUS-94183. Check that it is a complete, '

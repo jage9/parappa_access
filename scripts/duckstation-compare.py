@@ -174,8 +174,11 @@ def speak_boot_subtitles(reader,stop):
 
 def toggle_preference(name,label):
  # U and Y work during the opening too; the in-game monitor picks the value up later.
+ if name=='lyrics':
+  speech.say('Lyric speech is unavailable until teacher timing is verified.')
+  return
  preferences[name]=not preferences[name]
- speech.say(label+(' on.' if preferences[name] else ' off.'))
+ speech.say('On.' if preferences[name] else 'Off.')
  try:
   from launcher_settings import update_settings
   update_settings({name:preferences[name]})

@@ -2,7 +2,7 @@
 
 In the launcher, menus show one item per line. Up/Down selects, Enter opens,
 and number shortcuts still work. In Settings, Left/Right adjusts panning,
-handoff sound, cue volume, spoken subtitles or spoken lyrics; Enter opens the
+handoff sound, cue volume, spoken subtitles; Enter opens the
 audio-device list. Volume changes
 preview the current X sound. These launcher keys do not change game controls.
 
@@ -23,7 +23,7 @@ from the installed DuckStation build, 0.1-11893-g3b30876e9:
 | Backspace | Select |
 
 Accessibility helpers use Z for score, X for the current rating, U to toggle
-spoken cut-scene subtitles, Y to toggle spoken rap lyrics, and ? for hints. Slash also reads hints without holding Shift. The emulator must have
+spoken cut-scene subtitles, Y for lyric availability, and ? for hints. Slash also reads hints without holding Shift. The emulator must have
 focus. Helpers do not send controller buttons. The current digital-controller
 setup has no analogue sticks; W/A/S/D and T/F/G/H are not reassigned as helpers.
 The rating starts at Good once the gameplay HUD is active. Keyboard X can
@@ -38,15 +38,12 @@ stage. In the bonus, Triangle or X changes their costumes, Square or Circle
 changes the dance, L1/L2 and R1/R2 zoom, and the D-pad moves the camera. Start
 returns to Stage Select.
 Cut-scene subtitles are off by default; U turns them on or off and announces
-Subtitles on or Subtitles off. The episode title that opens each stage's story
-scene is part of the stage announcement, so it is not read again as a subtitle. The lyric lines the game shows during a rap
-round use the same display and are also off by default; Y turns them on or
-off and announces Lyrics on or Lyrics off. Both keys also work during the
-opening scene at boot. Both choices are saved with the launcher's other
-settings and hold for the next session. When
-PaRappa's answer repeats the teacher's words ("Kick" after "Kick", "Kick" after
-"Once more now Kick"), the repeat is skipped. An answer with different words,
-like Stage 2's "Do I know why we stopped the car?", is read.
+only On or Off. The episode title that opens each stage's story scene is
+already part of the stage announcement. U also works during the opening at
+boot, and the preference is saved for the next session.
+Lyric speech is unavailable until teacher timing and cancellation before
+player responses are verified. Y explains that limitation. Existing saved
+lyric preferences cannot enable unverified speech.
 
 Learn sounds lists I/J/K/L/Q/E in that order, then Handoff. Arrows announce
 the selected item without playing it. Enter or a letter plays the sound
