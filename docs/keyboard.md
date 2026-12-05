@@ -1,9 +1,19 @@
 # DuckStation keyboard layout
 
 In the launcher, menus show one item per line. Up/Down selects, Enter opens,
-and number shortcuts still work. In Settings, Left/Right adjusts panning,
-handoff sound, or cue volume; Enter opens the audio-device list. Volume changes
-preview the current X sound. These launcher keys do not change game controls.
+and number shortcuts still work. In Settings, Left/Right changes the selected
+setting. Enter opens the audio-device or cue-volume menus; on/off settings can
+also be toggled with Enter. Volume changes preview the current X sound. These
+launcher keys do not change game controls.
+
+Audio description is Settings item 6 and is on by default. It provides sparse
+descriptions of selected non-dialogue visual story scenes in the opening, the
+six stage introductions, and the ending. It does not repeat dialogue or songs
+and does not prompt during a response. Coverage and timing are still being
+validated, so title cards, loading or transition screens, and other visuals
+may not all be described. A screen reader's speech rate affects how long a
+description takes; a cue that becomes late is omitted, and skipping a scene
+stops pending description speech.
 
 The accessible launcher now uses the stock keyboard-to-controller mapping
 from the installed DuckStation build, 0.1-11893-g3b30876e9:

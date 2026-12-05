@@ -176,6 +176,10 @@ class PublicDiagnosticsTests(unittest.TestCase):
                 "cue_submission", button="TRIANGLE", tick=112, register_hex="deadbeef",
                 before_ns=10, after_ns=20, result=True, status="submitted",
             ))
+            self.assertTrue(capture.record_event(
+                "audio_description", movie="opening", frame=465, token=1,
+                text="The End.", stack_hex="deadbeef",
+            ))
         finally:
             capture.stop()
 
@@ -185,9 +189,11 @@ class PublicDiagnosticsTests(unittest.TestCase):
         self.assertNotIn("session_directory", manifest)
         self.assertNotIn("loopback_name", manifest)
         events = [json.loads(line) for line in (self.session_dir / "events.jsonl").read_text().splitlines()]
-        self.assertEqual(len(events), 1)
+        self.assertEqual(len(events), 2)
         self.assertEqual(events[0]["event"], "cue_submission")
         self.assertNotIn("register_hex", events[0])
+        self.assertEqual(events[1]["text"], "The End.")
+        self.assertNotIn("stack_hex", events[1])
 
     def test_public_diagnostics_cannot_be_configured_to_record_audio(self):
         with self.assertRaises(ValueError):
