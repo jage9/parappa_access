@@ -28,7 +28,6 @@ parser.add_argument('--menu-check',action='store_true',help='Developer only: nav
 parser.add_argument('--pause-check',action='store_true',help='Developer only: exercise Start and D-pad during a bounded Stage 1 check.')
 parser.add_argument('--saved-memory-cards',action='store_true',help='Use the existing DuckStation shared memory cards for this run.')
 parser.add_argument('--no-speech',action='store_true',help='Use console text instead of screen-reader speech.')
-parser.add_argument('--no-audio-description',action='store_true',help='Disable cut-scene audio description.')
 parser.add_argument('--register-check',action='store_true',help='Developer only: validate read-only CPU register discovery against two paused GDB samples.')
 parser.add_argument('--card-check',action='store_true',help='Developer only: inspect native Load menu state during a bounded title check.')
 parser.add_argument('--card-action',choices=('load','replay','highscores'),default='load',help='Screen exercised by --card-check; never writes a saved game.')
@@ -57,7 +56,7 @@ args=parser.parse_args()
 if (root/'public-build.json').is_file():
  public_options={'--audio-output','--auto-controller','--cue-volume','--saved-memory-cards',
                  '--handoff-sound','--from-boot','--from-title','--auto-start','--no-speech',
-                 '--no-audio-description','--diagnostics','--check'}
+                 '--diagnostics','--check'}
  blocked=sorted({token.split('=',1)[0] for token in sys.argv[1:] if token.startswith('-')
                  and token.split('=',1)[0] not in public_options})
  if blocked:parser.error('Developer-only option unavailable in this release: '+', '.join(blocked))
@@ -327,14 +326,11 @@ try:
    reach(0x801c4260)
    reach(0x801c455c)
    boot_hint='Start Skip.'
-   # Start the read-only observer before the movie, so its own frame counter
-   # drives description. Live title context acquires the menu after playback.
-   if args.no_audio_description:
-    speech.say('Opening scene.')
-    branch=reach((0x801c4b50,0x801c4cd4),timeout=240)
-    if branch==0x801c4b50:
-     speech.say('Title animation.')
-     reach(0x801c4cd4,timeout=180)
+   speech.say('Opening scene.')
+   branch=reach((0x801c4b50,0x801c4cd4),timeout=240)
+   if branch==0x801c4b50:
+    speech.say('Title animation.')
+    reach(0x801c4cd4,timeout=180)
    boot_hint='';boot_hint_stop.set();boot_hint_thread.join(timeout=1)
   else:
    reach(0x801c4260)
@@ -342,7 +338,7 @@ try:
    branch=reach((0x801c4b50,0x801c4cd4),0x0d,2)
    if branch==0x801c4b50:reach(0x801c4cd4,0x0d,.2)
   title_selector=None
-  if checkpoint or (args.from_boot and not args.no_audio_description):
+  if checkpoint:
    pass
   elif args.from_title:
    reach(0x801c4d24)
@@ -458,8 +454,7 @@ try:
     assert len(schedule)==53
     developer=DeveloperController(p.pid,schedule)
    monitor=Stage1Monitor(ram,capture,cues,p.pid,speech,seconds=observation_seconds,
-                         title_selector_address=title_selector,developer=developer,campaign=campaign,
-                         audio_description=not args.no_audio_description)
+                         title_selector_address=title_selector,developer=developer,campaign=campaign)
    monitor.handoff_observe=args.handoff_observe
    monitor.handoff_sound=args.handoff_sound
    if not args.benchmark_check:

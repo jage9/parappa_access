@@ -71,15 +71,9 @@ def cue_suppression_reason(profile,gap,freestyle):
     return None
 
 class Stage1Monitor:
-    def __init__(self,ram,capture,cues,pid,speech=None,seconds=180,title_selector_address=None,developer=None,campaign=None,audio_description=True):
+    def __init__(self,ram,capture,cues,pid,speech=None,seconds=180,title_selector_address=None,developer=None,campaign=None):
         self.ram,self.capture,self.cues,self.pid=ram,capture,cues,pid
         self.seconds=seconds;self.speech=speech
-        self.description=None
-        if audio_description and speech:
-            from cutscene_description import DescriptionPlayback
-            from cutscene_tracks import TRACKS
-            from duckstation_movie import MovieContext
-            self.description=DescriptionPlayback(MovieContext(ram),speech,TRACKS,capture.record_event)
         self.stop_event=threading.Event();self.thread=None
         self.spoken=queue.Queue(maxsize=8)
         self.error=None;self.summary={};self.score=0
@@ -112,23 +106,10 @@ class Stage1Monitor:
         self.speech_thread.start();self.thread.start()
 
     def _speech(self):
-        try:
-            while not self.stop_event.is_set():
-                try:message=self.spoken.get(timeout=.02 if self.description else .2)
-                except queue.Empty:message=None
-                if message is not None:
-                    if self.speech:self.speech.say(message)
-                elif self.description:
-                    try:self.description.poll(time.monotonic())
-                    except Exception as exc:
-                        # Description failure must not disable menu or rhythm access.
-                        failed=self.description;self.description=None
-                        try:failed.close()
-                        except Exception:pass
-                        try:self.capture.record_event('audio_description_disabled',reason=str(exc))
-                        except Exception:pass
-        finally:
-            if self.description:self.description.close()
+        while not self.stop_event.is_set():
+            try:message=self.spoken.get(timeout=.2)
+            except queue.Empty:continue
+            if self.speech:self.speech.say(message)
 
     def _say(self,message):
         try:self.spoken.put_nowait(message)
@@ -143,6 +124,7 @@ class Stage1Monitor:
         active_card=None;card_seen=0;last_card_poll=0;highscores_active=False;highscores_seen=0
         announced_card_scene=None
         practice_active=False;practice_seen=0;last_practice_state=None
+        title_active=self.menu._title_selector_address is not None;title_seen=start
         opening_active=False;opening_seen=0
         last_handoff_sample=None
         def stats(values):
@@ -233,11 +215,12 @@ class Stage1Monitor:
                         opening_active=False;record('opening_context',active=False)
                     title=self.card_context.title_selector
                     if title is not None:
-                        # Brief gaps in a sampled VSync context are not screen
-                        # re-entry. Other menus/scenes explicitly revoke this lease.
-                        if self.menu._title_selector_address!=title:
+                        if not title_active or self.menu._title_selector_address!=title:
                             self.menu.reset();self.menu.set_title_context(title)
                             record('title_context',selector_address=title)
+                        title_active=True;title_seen=end
+                    elif title_active and end-title_seen>250_000_000:
+                        title_active=False
                     if self.card_context.practice:
                         if not practice_active:
                             self.menu.reset();record('practice_context',active=True)

@@ -41,8 +41,7 @@ class LauncherSettingsTests(unittest.TestCase):
             loaded = launcher_settings.load_settings(settings, legacy)
 
             self.assertEqual(loaded, {"panned_cues": False, "audio_output": None,
-                                      "handoff_sound": True, "cue_volume": 100,
-                                      "diagnostics": False, "audio_description": True})
+                                      "handoff_sound": True, "cue_volume": 100, "diagnostics": False})
             self.assertEqual(launcher_settings.load_settings(settings, legacy), loaded)
             self.assertEqual(settings.read_text(encoding="utf-8").count('"schema_version": 1'), 1)
 
@@ -54,16 +53,14 @@ class LauncherSettingsTests(unittest.TestCase):
             loaded = launcher_settings.load_settings(settings, Path(folder) / "missing-pan.txt")
 
             self.assertEqual(loaded, {"panned_cues": True, "audio_output": None,
-                                      "handoff_sound": True, "cue_volume": 100,
-                                      "diagnostics": False, "audio_description": True})
+                                      "handoff_sound": True, "cue_volume": 100, "diagnostics": False})
             self.assertEqual(settings.read_text(encoding="utf-8"), "{bad json")
 
     def test_save_and_reload_panning_and_exact_audio_name(self):
         with TemporaryDirectory() as folder:
             settings = Path(folder) / "accessibility-settings.json"
             expected = {"panned_cues": False, "audio_output": "USB Headphones",
-                        "handoff_sound": False, "cue_volume": 130, "diagnostics": False,
-                        "audio_description": True}
+                        "handoff_sound": False, "cue_volume": 130, "diagnostics": False}
 
             launcher_settings.save_settings(expected, settings)
 
@@ -79,8 +76,7 @@ class LauncherSettingsTests(unittest.TestCase):
             loaded = launcher_settings.load_settings(settings)
 
             self.assertEqual(loaded, {"panned_cues": False, "audio_output": None,
-                                      "handoff_sound": True, "cue_volume": 100,
-                                      "diagnostics": False, "audio_description": True})
+                                      "handoff_sound": True, "cue_volume": 100, "diagnostics": False})
             self.assertEqual(json.loads(settings.read_text(encoding="utf-8"))["schema_version"], 1)
 
 
@@ -113,7 +109,7 @@ class AccessibleMenuTests(unittest.TestCase):
             menu = self.make_menu(folder)
             menu._setup_checked = True
             with patch.object(menu, 'menu_surface', return_value=Mock()), \
-                    patch.object(menu, 'read_key', side_effect=('7', 'down', '\r', '0', '0')), \
+                    patch.object(menu, 'read_key', side_effect=('6', 'down', '\r', '0', '0')), \
                     patch('launcher_first_run.prepare', return_value=True) as prepare:
                 menu.settings_menu()
             prepare.assert_called_once_with(accessible_menu.ROOT, change='bios')
@@ -235,24 +231,6 @@ class AccessibleMenuTests(unittest.TestCase):
             self.assertIn('--handoff-sound', args)
             self.assertIn('--no-speech', args)
 
-    def test_duckstation_passes_no_audio_description_only_when_disabled(self):
-        with TemporaryDirectory() as folder:
-            menu = self.make_menu(folder)
-            menu.audio_description = False
-            with patch.object(accessible_menu, 'LOGS', Path(folder)), \
-                    patch.object(accessible_menu.subprocess, 'run') as run:
-                run.return_value.returncode = 0
-                menu.play_duckstation(audio_output='USB Headphones')
-
-            self.assertIn('--no-audio-description', run.call_args.args[0])
-            menu.audio_description = True
-            with patch.object(accessible_menu, 'LOGS', Path(folder)), \
-                    patch.object(accessible_menu.subprocess, 'run') as run:
-                run.return_value.returncode = 0
-                menu.play_duckstation(audio_output='USB Headphones')
-
-            self.assertNotIn('--no-audio-description', run.call_args.args[0])
-
     def test_duckstation_checkpoint_launch_preserves_accessibility_args_without_cards_or_boot(self):
         with TemporaryDirectory() as folder:
             menu = self.make_menu(folder)
@@ -364,10 +342,9 @@ class AccessibleMenuTests(unittest.TestCase):
             with patch.object(menu, "read_key", return_value="0"), \
                     redirect_stdout(output):
                 menu.settings_menu()
-            self.assertEqual(output.getvalue().splitlines()[:9], [
+            self.assertEqual(output.getvalue().splitlines()[:8], [
                 'Settings', '1. Cue panning off', '2. Audio device USB Headphones',
-                '3. Handoff sound off', '4. Cue volume 100 percent', '5. Diagnostic logging off',
-                '6. Audio description on', '7. Change game or BIOS', '0. Back',
+                '3. Handoff sound off', '4. Cue volume 100 percent', '5. Diagnostic logging off', '6. Change game or BIOS', '0. Back',
             ])
 
     def test_settings_entry_includes_values_and_handoff_toggle_names_setting(self):
@@ -380,22 +357,11 @@ class AccessibleMenuTests(unittest.TestCase):
 
             self.assertTrue(menu.handoff_sound)
             self.assertEqual(menu.speech.messages, [])
-            self.assertEqual(output.getvalue().splitlines()[:9], [
+            self.assertEqual(output.getvalue().splitlines()[:8], [
                 'Settings', '1. Cue panning on', '2. Audio device System default',
-                '3. Handoff sound off', '4. Cue volume 100 percent', '5. Diagnostic logging off',
-                '6. Audio description on', '7. Change game or BIOS', '0. Back',
+                '3. Handoff sound off', '4. Cue volume 100 percent', '5. Diagnostic logging off', '6. Change game or BIOS', '0. Back',
             ])
             self.assertTrue(launcher_settings.load_settings(menu.preferences_path)["handoff_sound"])
-
-    def test_audio_description_defaults_on_and_toggle_persists(self):
-        with TemporaryDirectory() as folder:
-            menu = self.make_menu(folder)
-            self.assertTrue(menu.audio_description)
-            with patch.object(menu, "read_key", side_effect=("6", "0")):
-                menu.settings_menu()
-
-            self.assertFalse(menu.audio_description)
-            self.assertFalse(launcher_settings.load_settings(menu.preferences_path)["audio_description"])
 
     def test_settings_entry_does_not_wait_for_audio_device_enumeration(self):
         with TemporaryDirectory() as folder:
@@ -580,7 +546,7 @@ class AccessibleMenuTests(unittest.TestCase):
             window = Mock()
             window.is_active.return_value = True
             window.read_key.side_effect = ['select:2', '\r', 'select:2', '\r',
-                                           'select:7', '\r', 'select:3', '\r']
+                                           'select:6', '\r', 'select:3', '\r']
             with patch.dict(sys.modules, {'window_menu': window}):
                 menu.run()
             self.assertTrue(menu.handoff_sound)

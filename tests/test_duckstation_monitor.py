@@ -1,29 +1,6 @@
 import _bootstrap
 import unittest
-import queue
-import threading
-from unittest.mock import Mock
-from duckstation_monitor import STATE,CUE_POLL_GAP_NS,Stage1Monitor,completed_scene_reset,cue_suppression_reason,read_monitor_sample
-
-
-class DescriptionFailureTests(unittest.TestCase):
-    def test_description_cleanup_failure_does_not_stop_menu_speech(self):
-        monitor=Stage1Monitor.__new__(Stage1Monitor)
-        monitor.stop_event=threading.Event()
-        monitor.spoken=Mock()
-        monitor.spoken.get.side_effect=[queue.Empty, 'Start.']
-        monitor.speech=Mock()
-        monitor.speech.say.side_effect=lambda text:monitor.stop_event.set()
-        monitor.capture=Mock()
-        monitor.capture.record_event.side_effect=OSError('Recorder unavailable')
-        failed=Mock()
-        failed.poll.side_effect=OSError('Description sampler unavailable')
-        failed.close.side_effect=OSError('Description cleanup unavailable')
-        monitor.description=failed
-        monitor._speech()
-        self.assertIsNone(monitor.description)
-        failed.close.assert_called_once_with()
-        monitor.speech.say.assert_called_once_with('Start.')
+from duckstation_monitor import STATE,CUE_POLL_GAP_NS,completed_scene_reset,cue_suppression_reason,read_monitor_sample
 
 
 class SceneResetTests(unittest.TestCase):

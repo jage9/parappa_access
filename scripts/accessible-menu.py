@@ -27,7 +27,6 @@ class Speech:
     def __init__(self, enabled=True):
         self.context = self.backend = None
         self.lock = threading.RLock()
-        self._description_token = None
         if enabled:
             try:
                 import prism
@@ -39,7 +38,6 @@ class Speech:
 
     def say(self, text):
         with self.lock:
-            self._description_token = None
             if self.backend:
                 try:
                     self.backend.speak(text, interrupt=True)
@@ -52,24 +50,11 @@ class Speech:
 
     def stop(self):
         with self.lock:
-            self._description_token = None
             if self.backend:
                 try:
                     self.backend.stop()
                 except Exception:
                     pass
-
-    def say_description(self, text, token):
-        """Own this utterance so its deadline cannot cancel newer menu speech."""
-        with self.lock:
-            result = self.say(text)
-            self._description_token = token
-            return result
-
-    def stop_description(self, token):
-        with self.lock:
-            if self._description_token == token:
-                self.stop()
 
 
 class WindowMessages:
@@ -99,7 +84,6 @@ class Menu:
         self.handoff_sound = preferences['handoff_sound']
         self.cue_volume = preferences['cue_volume']
         self.diagnostics = preferences.get('diagnostics', False)
-        self.audio_description = preferences['audio_description']
         self._setup_checked = False
         self._practice_audio = []
         LOGS.mkdir(exist_ok=True)
@@ -111,7 +95,6 @@ class Menu:
             'handoff_sound': self.handoff_sound,
             'cue_volume': self.cue_volume,
             'diagnostics': self.diagnostics,
-            'audio_description': self.audio_description,
         }, self.preferences_path)
 
     @staticmethod
@@ -321,7 +304,7 @@ class Menu:
                     self.announce_control(self.spoken_menu_item(options, selected))
                     continue
                 if key in ('left', 'right'):
-                    if options[selected][0] in ('7', '0'):
+                    if options[selected][0] in ('6', '0'):
                         continue
                     old_volume = self.cue_volume
                     old_audio_output = self.audio_output
@@ -334,7 +317,7 @@ class Menu:
                     continue
                 if key in ('\r', '\n'):
                     choice = options[selected][0]
-                elif key in {'1', '2', '3', '4', '5', '6', '7'}:
+                elif key in {'1', '2', '3', '4', '5', '6'}:
                     choice = key
                     selected = next(index for index, (option, _) in enumerate(options)
                                     if option == choice)
@@ -342,7 +325,7 @@ class Menu:
                     continue
                 if choice == '0':
                     return
-                if choice in ('1', '3', '5', '6'):
+                if choice in ('1', '3', '5'):
                     self._adjust_setting(choice, 10, announce=False)
                     self._update_setting_display(cursor, self._settings_items(), selected,
                                                  self._setting_value(choice))
@@ -353,7 +336,7 @@ class Menu:
                         self.select_audio_output()
                     elif choice == '4':
                         self.cue_volume_menu()
-                    elif choice == '7':
+                    elif choice == '6':
                         self.close_cue_preview()
                         self.change_game_or_bios()
                     show()
@@ -366,8 +349,7 @@ class Menu:
                 '2': self.audio_output or 'System default',
                 '3': 'On' if self.handoff_sound else 'Off',
                 '4': f'{self.cue_volume} percent',
-                '5': 'On' if self.diagnostics else 'Off',
-                '6': 'On' if self.audio_description else 'Off'}.get(option)
+                '5': 'On' if self.diagnostics else 'Off'}.get(option)
 
     def _update_setting_display(self, cursor, items, selected, value):
         if self.windowed:
@@ -384,8 +366,7 @@ class Menu:
             ('3', 'Handoff sound ' + ('on' if self.handoff_sound else 'off')),
             ('4', f'Cue volume {self.cue_volume} percent'),
             ('5', 'Diagnostic logging ' + ('on' if self.diagnostics else 'off')),
-            ('6', 'Audio description ' + ('on' if self.audio_description else 'off')),
-            ('7', 'Change game or BIOS'),
+            ('6', 'Change game or BIOS'),
             ('0', 'Back'),
         ]
 
@@ -442,10 +423,6 @@ class Menu:
             self.handoff_sound = not self.handoff_sound
             self.save_settings()
             if announce: self.speech.say('Handoff sound ' + ('on.' if self.handoff_sound else 'off.'))
-        elif option == '6':
-            self.audio_description = not self.audio_description
-            self.save_settings()
-            if announce: self.speech.say('On.' if self.audio_description else 'Off.')
         elif option == '4':
             new_volume = max(0, min(200, self.cue_volume + delta))
             if new_volume != self.cue_volume:
@@ -697,8 +674,6 @@ class Menu:
             args.extend(['--checkpoint', str(checkpoint), '--auto-start'])
         if self.handoff_sound:
             args.append('--handoff-sound')
-        if not self.audio_description:
-            args.append('--no-audio-description')
         if from_title and checkpoint is None:
             args.extend(['--from-boot', '--auto-start'])
         if not self.game_speech_enabled:

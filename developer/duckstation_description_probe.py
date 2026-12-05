@@ -981,6 +981,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _validate_args(args: argparse.Namespace) -> None:
+    if args.describe and not all((SCRIPTS / name).is_file() for name in (
+            "cutscene_description.py", "cutscene_tracks.py", "duckstation_movie.py")):
+        raise ProbeError("--describe requires the separate audio-description feature; capture remains available without it")
     if not 0 < args.duration <= MAX_DURATION_SECONDS:
         raise ProbeError(f"--duration must be between 0 and {MAX_DURATION_SECONDS:g} seconds")
     if not MIN_POLL_MS <= args.poll_ms <= MAX_POLL_MS:

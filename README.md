@@ -41,17 +41,13 @@ Parappa Access provides speech for the game's main menus, settings, stage screen
 
 An optional handoff sound marks the visual transition to your response. Rating changes are announced as you play. When you reach Cool, the mod says "Cool. Freestyle, note cues off." and stops playing the teacher's note cues, because on Cool you rap freely without the note chart. If you drop back to Good, the mod says "Good. Note cues on." and the cues resume.
 
-Audio description is on by default (Settings, item 6). It adds sparse speech for selected visual story scenes in the opening, the six stage introductions and the ending. It intentionally leaves dialogue and songs unobscured and never prompts you during your response. Coverage and timing are still being validated, so this is not a complete description of every title card, transition, loading screen or other visual. Your screen reader's speech rate can affect how long a cue takes; a late cue is omitted, and skipping a scene stops pending description speech.
-
-For cue-by-cue review, see the [narration review](NARRATION.md). For optional at-your-own-pace context, see the [visual story reference](STORY.md). It summarizes selected verified visuals and text; it is not a complete transcript.
-
 ## Main Menu
 
 From the main menu, you can play the game, learn game sounds, or change settings for the mod. Press 1 or Enter to play the game.
 
 Learn sounds will let you hear the game sounds. Arrow to a sound and press Enter, or press one of the 6 buttons.
 
-Under the settings menu, adjust the volume for the sounds, choose your audio output device, turn sound panning on/off, and turn audio description on/off. Audio description is item 6 and starts on. You can also optionally turn the handoff sound on and off. This sound plays between the teacher and student handoff when the visual transition appears. You can also turn on diagnostic logging if you wish to submit a bug or suggestion.
+Under the settings menu, adjust the volume for the sounds, choose your audio output device, and turn sound panning on/off. You can also optionally turn the handoff sound on and off. This sound plays between the teacher and student handoff when the visual transition appears. You can also turn on diagnostic logging if you wish to submit a bug or suggestion.
 
 ## Playing with the keyboard
 
@@ -86,7 +82,7 @@ See the [full keyboard guide](docs/keyboard.md) for more detail. The [sounds fol
 
 ## Todo
 
-Audio description for selected story scenes is still being expanded and validated; coverage is not yet comprehensive. Some menus may include additional information not yet displayed. All main game functions should work.
+The cut scenes are not audio-described. Some menus may include additional information not yet displayed. All main game functions should work.
 
 
 ## Reporting a problem
