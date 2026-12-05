@@ -28,6 +28,7 @@ def default_settings() -> dict[str, object]:
         "handoff_sound": True,
         "cue_volume": 100,
         "diagnostics": False,
+        "audio_description": True,
     }
 
 
@@ -51,6 +52,7 @@ def save_settings(settings: dict[str, object], path: Path = SETTINGS_PATH) -> No
     handoff_sound = settings.get("handoff_sound", True)
     cue_volume = settings.get("cue_volume", 100)
     diagnostics = settings.get("diagnostics", False)
+    audio_description = settings.get("audio_description", True)
     if type(diagnostics) is not bool:
         raise ValueError("diagnostics must be a boolean")
     if type(panned) is not bool:
@@ -61,6 +63,8 @@ def save_settings(settings: dict[str, object], path: Path = SETTINGS_PATH) -> No
         raise ValueError("handoff_sound must be a boolean")
     if type(cue_volume) is not int or not 0 <= cue_volume <= 200:
         raise ValueError("cue_volume must be an integer from 0 to 200")
+    if type(audio_description) is not bool:
+        raise ValueError("audio_description must be a boolean")
     normalized = {
         "schema_version": 1,
         "panned_cues": panned,
@@ -68,6 +72,7 @@ def save_settings(settings: dict[str, object], path: Path = SETTINGS_PATH) -> No
         "handoff_sound": handoff_sound,
         "cue_volume": cue_volume,
         "diagnostics": diagnostics,
+        "audio_description": audio_description,
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary_path: Path | None = None
@@ -122,6 +127,7 @@ def load_settings(
     handoff_sound = decoded.get("handoff_sound", defaults["handoff_sound"])
     cue_volume = decoded.get("cue_volume", defaults["cue_volume"])
     diagnostics = decoded.get("diagnostics", False)
+    audio_description = decoded.get("audio_description", defaults["audio_description"])
     if type(diagnostics) is not bool:
         diagnostics = False
     if type(panned) is not bool:
@@ -132,10 +138,13 @@ def load_settings(
         handoff_sound = defaults["handoff_sound"]
     if type(cue_volume) is not int or not 0 <= cue_volume <= 200:
         cue_volume = defaults["cue_volume"]
+    if type(audio_description) is not bool:
+        audio_description = defaults["audio_description"]
     return {
         "panned_cues": panned,
         "audio_output": output.strip() if isinstance(output, str) else None,
         "handoff_sound": handoff_sound,
         "cue_volume": cue_volume,
         "diagnostics": diagnostics,
+        "audio_description": audio_description,
     }

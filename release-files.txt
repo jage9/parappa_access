@@ -1,6 +1,8 @@
 # Public runtime only. Tests, benchmarks, Lua/Redux probes and build tools stay in Git.
 LICENSE
 README.md
+STORY.md
+NARRATION.md
 CREDITS.md
 docs/keyboard.md
 game/README.md
@@ -15,6 +17,9 @@ sounds/handoff.wav
 scripts/accessible-menu.py
 scripts/audio_devices.py
 scripts/console_menu_cursor.py
+scripts/cutscene_description.py
+scripts/cutscene_tracks.py
+scripts/duckstation_movie.py
 scripts/disc_files.py
 scripts/duckstation-compare.py
 scripts/duckstation_audio_output.py
