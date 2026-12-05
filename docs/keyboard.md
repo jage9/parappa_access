@@ -2,7 +2,8 @@
 
 In the launcher, menus show one item per line. Up/Down selects, Enter opens,
 and number shortcuts still work. In Settings, Left/Right adjusts panning,
-handoff sound, or cue volume; Enter opens the audio-device list. Volume changes
+handoff sound, cue volume, spoken subtitles; Enter opens the
+audio-device list. Volume changes
 preview the current X sound. These launcher keys do not change game controls.
 
 The accessible launcher now uses the stock keyboard-to-controller mapping
@@ -21,8 +22,8 @@ from the installed DuckStation build, 0.1-11893-g3b30876e9:
 | Enter | Start / pause / skip scenes |
 | Backspace | Select |
 
-Accessibility helpers use Z for score, X for the current rating, and ? for
-hints. Slash also reads hints without holding Shift. The emulator must have
+Accessibility helpers use Z for score, X for the current rating, U to toggle
+spoken cut-scene subtitles, Y for lyric availability, and ? for hints. Slash also reads hints without holding Shift. The emulator must have
 focus. Helpers do not send controller buttons. The current digital-controller
 setup has no analogue sticks; W/A/S/D and T/F/G/H are not reassigned as helpers.
 The rating starts at Good once the gameplay HUD is active. Keyboard X can
@@ -31,6 +32,18 @@ changes are announced automatically. Reaching Cool announces "Cool. Freestyle,
 note cues off." and mutes the teacher-button cues, since Cool lets you rap
 freely without following the chart. Dropping back to Good announces "Good.
 Note cues on." and the cues resume.
+Once every stage has a Cool crown, Stage Select gains a seventh panel, the
+bonus "KT and the Sunny Funny Band": Katy Kat and Sunny Funny dance on a round
+stage. In the bonus, Triangle or X changes their costumes, Square or Circle
+changes the dance, L1/L2 and R1/R2 zoom, and the D-pad moves the camera. Start
+returns to Stage Select.
+Cut-scene subtitles are off by default; U turns them on or off and announces
+only On or Off. The episode title that opens each stage's story scene is
+already part of the stage announcement. U also works during the opening at
+boot, and the preference is saved for the next session.
+Lyric speech is unavailable until teacher timing and cancellation before
+player responses are verified. Y explains that limitation. Existing saved
+lyric preferences cannot enable unverified speech.
 
 Learn sounds lists I/J/K/L/Q/E in that order, then Handoff. Arrows announce
 the selected item without playing it. Enter or a letter plays the sound

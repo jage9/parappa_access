@@ -36,11 +36,12 @@ class Speech:
             except Exception as exc:
                 print('Prism unavailable; using console text:', exc)
 
-    def say(self, text):
+    def say(self, text, interrupt=True):
+        """Speak text; interrupt=False queues it after what is already speaking."""
         with self.lock:
             if self.backend:
                 try:
-                    self.backend.speak(text, interrupt=True)
+                    self.backend.speak(text, interrupt=interrupt)
                     return 'backend_returned'  # Avoid duplicate console speech.
                 except Exception as exc:
                     print('Speech failed; console text remains available:', exc)
@@ -84,6 +85,8 @@ class Menu:
         self.handoff_sound = preferences['handoff_sound']
         self.cue_volume = preferences['cue_volume']
         self.diagnostics = preferences.get('diagnostics', False)
+        self.subtitles = preferences.get('subtitles', False)
+        self.lyrics = False
         self._setup_checked = False
         self._practice_audio = []
         LOGS.mkdir(exist_ok=True)
@@ -95,7 +98,15 @@ class Menu:
             'handoff_sound': self.handoff_sound,
             'cue_volume': self.cue_volume,
             'diagnostics': self.diagnostics,
+            'subtitles': self.subtitles,
+            'lyrics': self.lyrics,
         }, self.preferences_path)
+
+    def _refresh_game_preferences(self):
+        """Pick up subtitle changes made while the game was running."""
+        preferences = launcher_settings.load_settings(
+            self.preferences_path, self.legacy_panning_path)
+        self.subtitles = preferences.get('subtitles', False)
 
     @staticmethod
     def read_key():
@@ -304,7 +315,7 @@ class Menu:
                     self.announce_control(self.spoken_menu_item(options, selected))
                     continue
                 if key in ('left', 'right'):
-                    if options[selected][0] in ('6', '0'):
+                    if options[selected][0] in ('8', '0'):
                         continue
                     old_volume = self.cue_volume
                     old_audio_output = self.audio_output
@@ -317,7 +328,7 @@ class Menu:
                     continue
                 if key in ('\r', '\n'):
                     choice = options[selected][0]
-                elif key in {'1', '2', '3', '4', '5', '6'}:
+                elif key in {'1', '2', '3', '4', '5', '6', '7', '8'}:
                     choice = key
                     selected = next(index for index, (option, _) in enumerate(options)
                                     if option == choice)
@@ -325,7 +336,7 @@ class Menu:
                     continue
                 if choice == '0':
                     return
-                if choice in ('1', '3', '5'):
+                if choice in ('1', '3', '5', '6', '7'):
                     self._adjust_setting(choice, 10, announce=False)
                     self._update_setting_display(cursor, self._settings_items(), selected,
                                                  self._setting_value(choice))
@@ -336,7 +347,7 @@ class Menu:
                         self.select_audio_output()
                     elif choice == '4':
                         self.cue_volume_menu()
-                    elif choice == '6':
+                    elif choice == '8':
                         self.close_cue_preview()
                         self.change_game_or_bios()
                     show()
@@ -349,7 +360,9 @@ class Menu:
                 '2': self.audio_output or 'System default',
                 '3': 'On' if self.handoff_sound else 'Off',
                 '4': f'{self.cue_volume} percent',
-                '5': 'On' if self.diagnostics else 'Off'}.get(option)
+                '5': 'On' if self.diagnostics else 'Off',
+                '6': 'On' if self.subtitles else 'Off',
+                '7': 'Unavailable'}.get(option)
 
     def _update_setting_display(self, cursor, items, selected, value):
         if self.windowed:
@@ -366,7 +379,9 @@ class Menu:
             ('3', 'Handoff sound ' + ('on' if self.handoff_sound else 'off')),
             ('4', f'Cue volume {self.cue_volume} percent'),
             ('5', 'Diagnostic logging ' + ('on' if self.diagnostics else 'off')),
-            ('6', 'Change game or BIOS'),
+            ('6', 'Spoken subtitles ' + ('on' if self.subtitles else 'off')),
+            ('7', 'Spoken lyrics unavailable'),
+            ('8', 'Change game or BIOS'),
             ('0', 'Back'),
         ]
 
@@ -423,6 +438,14 @@ class Menu:
             self.handoff_sound = not self.handoff_sound
             self.save_settings()
             if announce: self.speech.say('Handoff sound ' + ('on.' if self.handoff_sound else 'off.'))
+        elif option == '6':
+            # Same preference the U key toggles in game.
+            self.subtitles = not self.subtitles
+            self.save_settings()
+            if announce: self.speech.say('On.' if self.subtitles else 'Off.')
+        elif option == '7':
+            if announce:
+                self.speech.say('Lyric speech is unavailable until teacher timing is verified.')
         elif option == '4':
             new_volume = max(0, min(200, self.cue_volume + delta))
             if new_volume != self.cue_volume:
@@ -679,22 +702,25 @@ class Menu:
         if not self.game_speech_enabled:
             args.append('--no-speech')
         self.speech.stop()
-        if self.windowed and self.diagnostics:
-            # Normal Play is already auto-started: keep diagnostic output out of
-            # NVDA's console focus and retain it in a fresh session log instead.
-            launch_logs = LOGS / 'launcher-runs'
-            launch_logs.mkdir(parents=True, exist_ok=True)
-            path = launch_logs / (datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ') + '.log')
-            with path.open('x', encoding='utf-8') as output:
+        try:
+            if self.windowed and self.diagnostics:
+                # Normal Play is already auto-started: keep diagnostic output out of
+                # NVDA's console focus and retain it in a fresh session log instead.
+                launch_logs = LOGS / 'launcher-runs'
+                launch_logs.mkdir(parents=True, exist_ok=True)
+                path = launch_logs / (datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ') + '.log')
+                with path.open('x', encoding='utf-8') as output:
+                    result = subprocess.run(args, cwd=ROOT, stdin=subprocess.DEVNULL,
+                        stdout=output, stderr=subprocess.STDOUT,
+                        creationflags=subprocess.CREATE_NO_WINDOW)
+            elif self.windowed:
                 result = subprocess.run(args, cwd=ROOT, stdin=subprocess.DEVNULL,
-                    stdout=output, stderr=subprocess.STDOUT,
+                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                     creationflags=subprocess.CREATE_NO_WINDOW)
-        elif self.windowed:
-            result = subprocess.run(args, cwd=ROOT, stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                creationflags=subprocess.CREATE_NO_WINDOW)
-        else:
-            result = subprocess.run(args, cwd=ROOT)
+            else:
+                result = subprocess.run(args, cwd=ROOT)
+        finally:
+            self._refresh_game_preferences()
         if result.returncode == 3:
             self.speech.say('The selected image could not be verified as the supported US '
                             'PaRappa version, SCUS-94183. Check that it is a complete, '
