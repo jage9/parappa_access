@@ -39,7 +39,7 @@ If you end the round and do good enough, you can Save your progress and continue
 
 Parappa Access provides speech for the game's main menus, settings, stage screens, results, high scores and save/load screens. Teacher-button sounds are available across all six stages. You can also request your score, current Good/Bad/Awful/Cool rating and the current screen's controls.
 
-The cut scenes between stages are subtitled by the game, and the mod can read each subtitle line aloud as it appears, in whatever language the game's options select. Press U while DuckStation has focus to turn spoken subtitles on or off. Subtitles are off by default and the choice is remembered. Rap-lyric speech is unavailable until teacher timing and cancellation before player responses are verified; word matching alone cannot safely identify whose turn it is.
+The cut scenes between stages are subtitled by the game, and the mod can read each subtitle line aloud as it appears, in whatever language the game's options select. Press U while DuckStation has focus to turn spoken subtitles on or off. Subtitles are off by default and the choice is remembered. Spoken lyrics (experimental) are also off by default. Enable them in Settings or press Y; the choice is remembered. Matching repeated answers are skipped, but word matching cannot reliably identify whose turn it is, so this option can also speak player responses.
 
 An optional handoff sound marks the visual transition to your response. Rating changes are announced as you play. When you reach Cool, the mod says "Cool. Freestyle, note cues off." and stops playing the teacher's note cues, because on Cool you rap freely without the note chart. If you drop back to Good, the mod says "Good. Note cues on." and the cues resume.
 
@@ -75,7 +75,7 @@ While DuckStation has focus, these extra keys provide information:
 | Z | Current score |
 | X | Current rating | (works inside rounds)
 | U | Toggle spoken cut-scene subtitles (off by default, remembered) |
-| Y | Explain why lyric speech is unavailable |
+| Y | Toggle spoken lyrics (experimental; off by default, remembered) |
 | question mark or slash | Controls for the current screen |
 
 Close DuckStation with Alt+F4 to return to the launcher.

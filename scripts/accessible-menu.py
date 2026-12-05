@@ -86,7 +86,7 @@ class Menu:
         self.cue_volume = preferences['cue_volume']
         self.diagnostics = preferences.get('diagnostics', False)
         self.subtitles = preferences.get('subtitles', False)
-        self.lyrics = False
+        self.lyrics = preferences.get('lyrics', False)
         self._setup_checked = False
         self._practice_audio = []
         LOGS.mkdir(exist_ok=True)
@@ -103,10 +103,11 @@ class Menu:
         }, self.preferences_path)
 
     def _refresh_game_preferences(self):
-        """Pick up subtitle changes made while the game was running."""
+        """Pick up subtitle and lyric changes made while the game was running."""
         preferences = launcher_settings.load_settings(
             self.preferences_path, self.legacy_panning_path)
         self.subtitles = preferences.get('subtitles', False)
+        self.lyrics = preferences.get('lyrics', False)
 
     @staticmethod
     def read_key():
@@ -362,7 +363,7 @@ class Menu:
                 '4': f'{self.cue_volume} percent',
                 '5': 'On' if self.diagnostics else 'Off',
                 '6': 'On' if self.subtitles else 'Off',
-                '7': 'Unavailable'}.get(option)
+                '7': 'On' if self.lyrics else 'Off'}.get(option)
 
     def _update_setting_display(self, cursor, items, selected, value):
         if self.windowed:
@@ -380,7 +381,7 @@ class Menu:
             ('4', f'Cue volume {self.cue_volume} percent'),
             ('5', 'Diagnostic logging ' + ('on' if self.diagnostics else 'off')),
             ('6', 'Spoken subtitles ' + ('on' if self.subtitles else 'off')),
-            ('7', 'Spoken lyrics unavailable'),
+            ('7', 'Spoken lyrics (experimental) ' + ('on' if self.lyrics else 'off')),
             ('8', 'Change game or BIOS'),
             ('0', 'Back'),
         ]
@@ -444,8 +445,9 @@ class Menu:
             self.save_settings()
             if announce: self.speech.say('On.' if self.subtitles else 'Off.')
         elif option == '7':
-            if announce:
-                self.speech.say('Lyric speech is unavailable until teacher timing is verified.')
+            self.lyrics = not self.lyrics
+            self.save_settings()
+            if announce: self.speech.say('On.' if self.lyrics else 'Off.')
         elif option == '4':
             new_volume = max(0, min(200, self.cue_volume + delta))
             if new_volume != self.cue_volume:

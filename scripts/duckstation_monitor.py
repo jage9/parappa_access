@@ -288,7 +288,9 @@ class Stage1Monitor:
                 fkey=down
                 down=pid.value==self.pid and bool(self.u.GetAsyncKeyState(LYRICS_VK)&0x8000)
                 if down and not ykey:
-                    self._say('Lyric speech is unavailable until teacher timing is verified.')
+                    self.lyrics_enabled=not self.lyrics_enabled
+                    self._say('On.' if self.lyrics_enabled else 'Off.');record('lyrics_toggled',enabled=self.lyrics_enabled)
+                    self._remember(lyrics=self.lyrics_enabled)
                 ykey=down
                 down=pid.value==self.pid and bool(self.u.GetAsyncKeyState(SUBTITLES_VK)&0x8000)
                 if down and not ukey:

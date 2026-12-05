@@ -377,7 +377,7 @@ class AccessibleMenuTests(unittest.TestCase):
             self.assertEqual(output.getvalue().splitlines()[:10], [
                 'Settings', '1. Cue panning off', '2. Audio device USB Headphones',
                 '3. Handoff sound off', '4. Cue volume 100 percent', '5. Diagnostic logging off',
-                '6. Spoken subtitles off', '7. Spoken lyrics unavailable', '8. Change game or BIOS', '0. Back',
+                '6. Spoken subtitles off', '7. Spoken lyrics (experimental) off', '8. Change game or BIOS', '0. Back',
             ])
 
     def test_settings_entry_includes_values_and_handoff_toggle_names_setting(self):
@@ -393,7 +393,7 @@ class AccessibleMenuTests(unittest.TestCase):
             self.assertEqual(output.getvalue().splitlines()[:10], [
                 'Settings', '1. Cue panning on', '2. Audio device System default',
                 '3. Handoff sound off', '4. Cue volume 100 percent', '5. Diagnostic logging off',
-                '6. Spoken subtitles off', '7. Spoken lyrics unavailable', '8. Change game or BIOS', '0. Back',
+                '6. Spoken subtitles off', '7. Spoken lyrics (experimental) off', '8. Change game or BIOS', '0. Back',
             ])
             self.assertTrue(launcher_settings.load_settings(menu.preferences_path)["handoff_sound"])
 
@@ -406,16 +406,16 @@ class AccessibleMenuTests(unittest.TestCase):
                 menu.settings_menu()
 
             self.assertTrue(menu.subtitles)
-            self.assertFalse(menu.lyrics)
+            self.assertTrue(menu.lyrics)
             self.assertEqual(menu.speech.messages, [])
             saved = launcher_settings.load_settings(menu.preferences_path)
             self.assertTrue(saved["subtitles"])
-            self.assertFalse(saved["lyrics"])
+            self.assertTrue(saved["lyrics"])
             reopened = self.make_menu(folder)
             self.assertTrue(reopened.subtitles)
-            self.assertFalse(reopened.lyrics)
+            self.assertTrue(reopened.lyrics)
             self.assertEqual(reopened._settings_items()[5:7],
-                             [('6', 'Spoken subtitles on'), ('7', 'Spoken lyrics unavailable')])
+                             [('6', 'Spoken subtitles on'), ('7', 'Spoken lyrics (experimental) on')])
             with patch.object(reopened, "read_key", side_effect=("down", "down", "down", "down", "down", "left", "0")):
                 reopened.settings_menu()
             self.assertFalse(reopened.subtitles)
@@ -436,12 +436,12 @@ class AccessibleMenuTests(unittest.TestCase):
                 menu.play_duckstation(audio_output="USB Headphones")
 
             self.assertTrue(menu.subtitles)
-            self.assertFalse(menu.lyrics)
+            self.assertTrue(menu.lyrics)
             menu.cue_volume = 110
             menu.save_settings()
             saved = launcher_settings.load_settings(settings_path)
             self.assertTrue(saved["subtitles"])
-            self.assertFalse(saved["lyrics"])
+            self.assertTrue(saved["lyrics"])
 
     def test_subtitle_and_lyric_toggles_use_safe_announcements(self):
         with TemporaryDirectory() as folder:
@@ -449,7 +449,7 @@ class AccessibleMenuTests(unittest.TestCase):
             menu._adjust_setting("6", 10)
             menu._adjust_setting("7", 10)
             self.assertEqual(menu.speech.messages, ["On.",
-                "Lyric speech is unavailable until teacher timing is verified."])
+                "On."])
 
     def test_settings_entry_does_not_wait_for_audio_device_enumeration(self):
         with TemporaryDirectory() as folder:
