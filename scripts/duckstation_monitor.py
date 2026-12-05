@@ -143,7 +143,6 @@ class Stage1Monitor:
         active_card=None;card_seen=0;last_card_poll=0;highscores_active=False;highscores_seen=0
         announced_card_scene=None
         practice_active=False;practice_seen=0;last_practice_state=None
-        title_active=self.menu._title_selector_address is not None;title_seen=start
         opening_active=False;opening_seen=0
         last_handoff_sample=None
         def stats(values):
@@ -239,9 +238,6 @@ class Stage1Monitor:
                         if self.menu._title_selector_address!=title:
                             self.menu.reset();self.menu.set_title_context(title)
                             record('title_context',selector_address=title)
-                        title_active=True;title_seen=end
-                    elif title_active and end-title_seen>250_000_000:
-                        title_active=False
                     if self.card_context.practice:
                         if not practice_active:
                             self.menu.reset();record('practice_context',active=True)
