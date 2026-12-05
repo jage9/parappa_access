@@ -23,7 +23,7 @@ from the installed DuckStation build, 0.1-11893-g3b30876e9:
 | Backspace | Select |
 
 Accessibility helpers use Z for score, X for the current rating, U to toggle
-spoken cut-scene subtitles, Y for lyric availability, and ? for hints. Slash also reads hints without holding Shift. The emulator must have
+spoken cut-scene subtitles, Y to toggle experimental spoken lyrics, and ? for hints. Slash also reads hints without holding Shift. The emulator must have
 focus. Helpers do not send controller buttons. The current digital-controller
 setup has no analogue sticks; W/A/S/D and T/F/G/H are not reassigned as helpers.
 The rating starts at Good once the gameplay HUD is active. Keyboard X can
@@ -41,9 +41,10 @@ Cut-scene subtitles are off by default; U turns them on or off and announces
 only On or Off. The episode title that opens each stage's story scene is
 already part of the stage announcement. U also works during the opening at
 boot, and the preference is saved for the next session.
-Lyric speech is unavailable until teacher timing and cancellation before
-player responses are verified. Y explains that limitation. Existing saved
-lyric preferences cannot enable unverified speech.
+Spoken lyrics (experimental) are off by default. Toggle them with Y or
+Settings item 7; the preference is remembered, and changes announce On or
+Off. Matching repeated answers are skipped, but differently worded player
+responses can still be spoken. This option does not guarantee teacher-only speech.
 
 Learn sounds lists I/J/K/L/Q/E in that order, then Handoff. Arrows announce
 the selected item without playing it. Enter or a letter plays the sound
